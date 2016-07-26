@@ -1,0 +1,3 @@
+Here we have the Blueprints of ``kyco``.
+
+- [[Messages XID |Blueprints/messages-xid]]
