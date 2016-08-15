@@ -1,0 +1,25 @@
+Abstract
+========
+This blueprint describes the *OpenFlow* handshake process on **Kyco**.
+
+The handshake is the process in which the Controller and the Switches establishes the connection between each other.
+
+It will follow the OpenFlow specification, but internally **Kyco** have some specificities.
+
+Description
+============
+
+Internally **Kyco** will represent each switch with a ``KycoSwitch`` object. This object will be identified by the switch `dpid`.
+
+The switch `dpid` is only sent by the ``FeaturesReply`` message, so, before this moment, we do not have the identification of the `switch`. What we actually have is the identification of the current `socket` connection (``(ip, port)``).
+
+So, because of that, internally the handshake processes will be held into two stages.
+
+First handshake stage
+----------------------
+The first stage will identify the connection by a tuple with its ``(ip, port)``.
+
+When ``Kyco`` establishes a new (tcp) connection it will generate a ``KycoNewConnection`` event and put it on the RawEvents Buffer.
+This event will be handled by the controller on the ``new_connection`` method. 
+
+... **STILL A DRAFT** ... **WORK IN PROGRESS** ... 
