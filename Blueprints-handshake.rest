@@ -43,6 +43,12 @@ While we do not receive the ``FeaturesReply`` message with the switch ``dpid``, 
 
 The expected behavior is that the first 8-bytes packet that the controller will receive on a new connection is a OpenFlow ``Hello`` message, that will trigger the handshake process. This ``Hello`` message will generate a KycoMessageInHello event, that will be handled by the ``hello_in`` controller method. It will check the OpenFlow version and generate a ``KycoMessageOutHello`` event. This event will be consumed and a Hello message will be sent to the switch, and also the ``send_features_request`` method on the controller will be triggered by this ``KycoMessageOutHello`` event, generating a ``KycoMessageOutFeaturesRequest`` event that will send the ``FeaturesRequest`` message to the switch.
 
+Second stage
+-----------
 Then, the expected is that the switch reply to this ``FeaturesRequest`` with a ``FeaturesReply`` message, that will generate a ``KycoMessageInFeaturesReply`` event. This event will be consumed on the ``features_reply_in`` method from the controller.
 
-The ``features_reply_in`` method will create a new instance of ``KycoSwitch``, call the `` ....
+The ``features_reply_in`` method will create a new instance of ``KycoSwitch``, call the ``add_new_switch`` controller method, passing the created object as argument. This method will add the switch dpid on the right ``connections`` item, and will also add the switch on the ``switches`` attribute. The ``features_reply_in`` will also generate three new events:
+
+* ``KycoSwitchUp`` event
+* ``KycoMessageOutSetConfig`` event (With the default directives to Delete/Clean the switch configs)
+* ``KycomessageOutBarrierRequest`` As a "checkpoint" of the end of the handshake process.
