@@ -52,3 +52,7 @@ The ``features_reply_in`` method will create a new instance of ``KycoSwitch``, c
 * ``KycoSwitchUp`` event
 * ``KycoMessageOutSetConfig`` event (With the default directives to Delete/Clean the switch configs)
 * ``KycomessageOutBarrierRequest`` As a "checkpoint" of the end of the handshake process.
+
+Related Issues
+==========
+https://github.com/kytos/kyco/issues/49
