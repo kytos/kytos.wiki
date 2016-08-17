@@ -11,15 +11,38 @@ Description
 
 Internally **Kyco** will represent each switch with a ``KycoSwitch`` object. This object will be identified by the switch `dpid`.
 
-The switch `dpid` is only sent by the ``FeaturesReply`` message, so, before this moment, we do not have the identification of the `switch`. What we actually have is the identification of the current `socket` connection (``(ip, port)``).
+The switch `dpid` is only sent by the ``FeaturesReply`` message, so, before this moment, we do not have the identification of the `switch`. What we actually have is the identification of the current `socket` connection ``(ip, port)``.
 
-So, because of that, internally the handshake processes will be held into two stages.
+So, because of that, internally the handshake processes will be held into two stages:
 
-First handshake stage
-----------------------
-The first stage will identify the connection by a tuple with its ``(ip, port)``.
+1. Initial stage with connection identified by ``(ip, port)`` tuple and stored at the ``connections`` controller attribute.
+2. The after-handshake stage with a switch object (instance of ``KycoSwitch``) stored at the ``switches`` controller attribute.
 
-When ``Kyco`` establishes a new (tcp) connection it will generate a ``KycoNewConnection`` event and put it on the RawEvents Buffer.
-This event will be handled by the controller on the ``new_connection`` method. 
+[[https://gist.githubusercontent.com/diraol/e82f5e99704d0db5269e349db28c3bff/raw/31dc1510645cb7b2464df084a59c80caf5094e62/Kyco_Handshake.svg|alt=octocat]]
 
-... **STILL A DRAFT** ... **WORK IN PROGRESS** ... 
+First stage
+-----------
+On the first stage the connection is identified by the tuple ``(ip, port)``, and it is not related to a specific switch object.
+
+When a new TCP connection is established with ``Kyco``, a new instance of ``KycoOpenFlowRequestHandler`` is created. On the ``setup`` of this class a ``KycoNewConnection`` event is generated. It will be received by the ``new_connection`` controller method, that will add this new connection to the ``connections`` controller attribute.
+
+This attribute (``connections``) is a dictionary in which the key is the tuple composed by the socket connection ``ip`` and ``port``, and the value is the ``socket`` object itself. On the ``BaseRequestHandler`` python class the socket is named ``request``.
+
+A ``connections`` item is composed by:
+
+```python
+connections = {
+    (ip, port): {
+        'socket': `connection_socket`,
+        'dpid': None
+    }
+}
+```
+
+While we do not receive the ``FeaturesReply`` message with the switch ``dpid``, the value of the *dpid* attribute will be ``None``.
+
+The expected behavior is that the first 8-bytes packet that the controller will receive on a new connection is a OpenFlow ``Hello`` message, that will trigger the handshake process. This ``Hello`` message will generate a KycoMessageInHello event, that will be handled by the ``hello_in`` controller method. It will check the OpenFlow version and generate a ``KycoMessageOutHello`` event. This event will be consumed and a Hello message will be sent to the switch, and also the ``send_features_request`` method on the controller will be triggered by this ``KycoMessageOutHello`` event, generating a ``KycoMessageOutFeaturesRequest`` event that will send the ``FeaturesRequest`` message to the switch.
+
+Then, the expected is that the switch reply to this ``FeaturesRequest`` with a ``FeaturesReply`` message, that will generate a ``KycoMessageInFeaturesReply`` event. This event will be consumed on the ``features_reply_in`` method from the controller.
+
+The ``features_reply_in`` method will create a new instance of ``KycoSwitch``, call the `` ....
